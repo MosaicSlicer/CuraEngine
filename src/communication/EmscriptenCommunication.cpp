@@ -40,12 +40,12 @@ EmscriptenCommunication::EmscriptenCommunication(const std::vector<std::string>&
     }
 
     auto engine_info = createEngineInfoMessage();
-    emscripten_run_script(fmt::format("globalThis[\"{}\"]({})", engine_info_handler_, engine_info).c_str());
+    EM_ASM({ globalThis[UTF8ToString($0)](JSON.parse(UTF8ToString($1))); }, engine_info_handler_.c_str(), engine_info.c_str());
 }
 
 void EmscriptenCommunication::sendProgress(double progress) const
 {
-    emscripten_run_script(fmt::format("globalThis[\"{}\"]({})", progress_handler_, progress).c_str());
+    EM_ASM({ globalThis[UTF8ToString($0)]($1); }, progress_handler_.c_str(), progress);
 }
 
 std::string EmscriptenCommunication::createSliceInfoMessage(const std::vector<cura::Duration>& time_estimates, const PrintInformation& print_information)
@@ -138,8 +138,8 @@ std::string EmscriptenCommunication::createEngineInfoMessage()
 void EmscriptenCommunication::sendPrintInformation(const std::vector<cura::Duration>& time_estimates, const PrintInformation& print_information) const
 {
     auto slice_info = createSliceInfoMessage(time_estimates, print_information);
-    emscripten_run_script(fmt::format("globalThis[\"{}\"]({})", slice_info_handler_, slice_info).c_str());
-};
+    EM_ASM({ globalThis[UTF8ToString($0)](JSON.parse(UTF8ToString($1))); }, slice_info_handler_.c_str(), slice_info.c_str());
+}
 
 } // namespace cura
 
